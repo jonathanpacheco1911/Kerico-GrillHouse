@@ -185,6 +185,29 @@ es una función pura con pruebas y un botón. Ninguno requirió dependencias nue
 **Pruebas:** 12 pruebas nuevas (horario, formato de horas, codificación del enlace y contenido
 del mensaje). Total: 80.
 
+## Anexo A. Prompts principales (en orden)
+
+**Herramienta de IA:** Claude (Anthropic), usado en el chat web durante todo el desarrollo. El
+código se generó y revisó por iteraciones: cada respuesta se probó en el equipo del desarrollador
+y los errores que aparecieron se pasaron de vuelta a la IA.
+
+| # | Prompt (resumido del original) | Resultado y iteración |
+|---|---|---|
+| 1 | Crear una app de delivery basada en el plan de negocio de Kerico Grillhouse, a partir de su propuesta técnica en PDF. | Reducción del alcance de la propuesta (304 h) a una versión factible con Next.js 16. |
+| 2 | Revisar las imágenes del menú y extraer productos y precios. | Confirmación de reglas con el cliente: tacos por presentación, doble tortilla, horario. |
+| 3 | Calcular distancias desde el punto de Kerico, con Google Maps o sin API. | Se eligió Haversine con factor 1.3 y colonias de ejemplo marcadas para validación. |
+| 4 | Generar el archivo de datos semilla en TypeScript con zonas, colonias y menú. | Precios en centavos; ids compuestos para opciones repetidas. |
+| 5 | Diseñar el esquema en Supabase y la lógica de precios en el servidor. | RLS, funciones puras de precios y validación de entradas con Zod. |
+| 6 | Crear el script de seed idempotente. | Corrección de ids duplicados detectada al revisar el seed. |
+| 7 | Generar pruebas unitarias con Vitest para el cálculo de precios. | 23 pruebas; Vitest exigió actualizar `@types/node` a la 22. |
+| 8 | Completar el repositorio: proyecto Next.js 16, commits y zip. | Se corrigieron la ruta `runtime` (Cache Components) y el conflicto de dependencias. |
+| 9 | Construir menú y carrito con estados de carga y error. | `useSyncExternalStore` en lugar de `setState` en efecto, por la regla de ESLint. |
+| 10 | Construir el checkout con colonias, tarifa y envío del pedido. | Se agregó la validación de referencias para domicilio en el servidor. |
+| 11 | Construir seguimiento del pedido y vista de cocina con protección. | Reglas de transición en el servidor; Suspense para el prerender de `/pedido`. |
+| 12 | Agregar validación de horario y enlace de WhatsApp. | Horario evaluado en zona de El Salvador; enlace `wa.me` en lugar de la API de Meta. |
+| 13 | Diagnosticar errores de configuración local (variables, permisos de Supabase, botón de checkout). | Permisos de `service_role` agregados al esquema; botón del carrito habilitado. |
+| 14 | Revisar el proyecto contra la rúbrica y agregar estados de error y carga faltantes. | `error.tsx` en `/cocina` y `/carrito`; `loading.tsx` en `/carrito` y `/checkout`. |
+
 ## Resumen de decisiones técnicas
 
 | Decisión | Motivo |
