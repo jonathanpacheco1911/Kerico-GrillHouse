@@ -77,6 +77,12 @@ create table order_items (
 create index orders_status_idx on orders (status, created_at);
 
 -- ============ Seguridad ============
+-- Permisos para el backend (service_role). Sin esto, el seed y la API fallan con
+-- "permission denied for table". Las tablas creadas desde el SQL Editor no los heredan.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+
 -- RLS activado en todas las tablas. La app consulta el menú con la clave anon
 -- (solo lectura) y crea pedidos desde Route Handlers con la service role key,
 -- que nunca debe exponerse en el cliente.
