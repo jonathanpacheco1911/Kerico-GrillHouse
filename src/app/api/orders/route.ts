@@ -1,7 +1,7 @@
 // src/app/api/orders/route.ts
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
+import { getAdminClient } from "@/lib/supabase/admin";
 import { priceCart, PricingError, type CatalogItem } from "@/lib/pricing";
 
 const bodySchema = z
@@ -43,13 +43,6 @@ interface MenuRow {
     required: boolean;
     menu_option_choices: { id: string; label: string; price_delta_cents: number }[];
   }[];
-}
-
-function getAdminClient() {
-  // Service role key: solo en el servidor, nunca con prefijo NEXT_PUBLIC_
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { persistSession: false },
-  });
 }
 
 export async function POST(request: Request) {
