@@ -164,6 +164,27 @@ los estados, con protección de acceso.
 - La validación de la clave de cocina se probó con 5 casos, incluido el de variable de entorno
   vacía, para confirmar que falla cerrado.
 
+## 11. Horario y enlace de WhatsApp
+
+**Decisiones:**
+- **Horario en el servidor.** La validación vive en `POST /api/orders` (y el aviso en `/menu`
+  es informativo). Sin esta regla, cualquiera podía hacer pedidos a cualquier hora.
+- **Zona horaria del restaurante.** El horario se evalúa en `America/El_Salvador`, no en la zona
+  del servidor. Un servidor en Vercel está en otra zona horaria, así que usar la hora local del
+  servidor habría dado horarios incorrectos. Hay una prueba que lo verifica.
+- **Apertura incluida, cierre excluido.** A las 10:00 p. m. ya no se aceptan pedidos.
+- **WhatsApp con enlace `wa.me`.** La confirmación ofrece enviar el pedido por WhatsApp con el
+  mensaje ya escrito (código, nombre, entrega, total y enlace de seguimiento). No se usa la API
+  de Meta: requiere verificación del negocio y plantillas aprobadas, y el enlace cubre la
+  necesidad del cliente sin esa dependencia.
+
+**Por qué se hicieron los dos en paralelo:** ambos son reglas de negocio pequeñas y bien
+delimitadas. El horario es una validación del servidor de pocas líneas; el enlace de WhatsApp
+es una función pura con pruebas y un botón. Ninguno requirió dependencias nuevas.
+
+**Pruebas:** 12 pruebas nuevas (horario, formato de horas, codificación del enlace y contenido
+del mensaje). Total: 80.
+
 ## Resumen de decisiones técnicas
 
 | Decisión | Motivo |

@@ -61,7 +61,8 @@ npm run build    # build de producción
 
 ### `GET /api/menu`
 
-Devuelve los productos activos con sus opciones y precios.
+Devuelve los productos activos con sus opciones y precios, además de `isOpen` (si el restaurante
+está abierto en este momento) y `hoursLabel` (el horario de atención).
 
 ### `GET /api/colonias`
 
@@ -105,8 +106,11 @@ Respuesta `201`:
 { "trackingCode": "3f2c8e1a-...", "totalCents": 1025 }
 ```
 
-Errores: `400` (datos inválidos, por ejemplo domicilio sin referencias), `422` (producto no
-disponible, opción inválida o colonia no válida) y `500` (error del servidor).
+Errores: `400` (datos inválidos, por ejemplo domicilio sin referencias), `422` (fuera de
+horario, producto no disponible, opción inválida o colonia no válida) y `500` (error del servidor).
+
+El horario de atención se evalúa en la zona horaria de El Salvador (`America/El_Salvador`) y se
+configura en `src/lib/data/seed.ts`.
 
 ## Estructura
 
