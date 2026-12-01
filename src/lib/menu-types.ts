@@ -23,6 +23,10 @@ export interface MenuItemView {
   options: MenuOptionView[];
 }
 
+
+// Estado del horario, para avisar en pantalla antes de que el cliente arme su pedido.
 export interface MenuResponse {
   items: MenuItemView[];
+  isOpen: boolean;
+  hoursLabel: string;
 }

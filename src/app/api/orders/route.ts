@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { priceCart, PricingError, type CatalogItem } from "@/lib/pricing";
+import { isOpenAt, formatHour } from "@/lib/hours";
+import { restaurant } from "@/lib/data/seed";
 
 const bodySchema = z
   .object({
@@ -57,6 +59,15 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Datos inválidos" }, { status: 400 });
   }
+  // El horario se valida en el servidor: la pantalla solo informa, no impone.
+  if (!isOpenAt(new Date(), restaurant.hours)) {
+    const { open, close } = restaurant.hours;
+    return NextResponse.json(
+      { error: `Estamos cerrados. Atendemos de ${formatHour(open)} a ${formatHour(close)}.` },
+      { status: 422 },
+    );
+  }
+
   const data = parsed.data;
   const db = getAdminClient();
 
