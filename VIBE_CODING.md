@@ -112,6 +112,28 @@ lo que indica que la respuesta depende de cada petición.
 **Pruebas:** 18 pruebas adicionales para el carrito (combinación de líneas, límites de
 cantidad, claves estables y datos dañados en `localStorage`). En total hay 41 pruebas.
 
+## 9. Checkout
+
+**Prompts:** crear el checkout con selección de colonia, cálculo de envío por zona y envío del
+pedido a la API, con validación y estados de error.
+
+**Revisión contra la propuesta:** al preparar el formulario se comparó con el documento técnico
+original. La propuesta exige referencias obligatorias para domicilio, y el endpoint de pedidos
+no lo validaba. Se corrigió en el servidor, porque la validación del navegador solo mejora la
+experiencia y no sustituye a la del backend.
+
+**Decisiones:**
+- Las reglas (validación, tarifa visible y construcción del pedido) son funciones puras en
+  `lib/checkout.ts`, con 11 pruebas. El formulario solo las usa.
+- El total del checkout es estimado. El servidor calcula el total real con la colonia que
+  recibe, así que un envío alterado en el navegador no cambia el cobro.
+- Al confirmar, el carrito se vacía y el código de seguimiento aparece en la misma pantalla.
+  La página de seguimiento aún no existe, así que no se redirige a una ruta sin contenido.
+
+**Desafío:** la lista de colonias llega de la API, así que el formulario muestra un estado de
+carga y permite reintentar si falla la petición. Si el carrito está vacío, el checkout no permite
+enviar un pedido.
+
 ## Resumen de decisiones técnicas
 
 | Decisión | Motivo |

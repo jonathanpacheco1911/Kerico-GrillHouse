@@ -59,6 +59,14 @@ npm run build    # build de producción
 
 ## API
 
+### `GET /api/menu`
+
+Devuelve los productos activos con sus opciones y precios.
+
+### `GET /api/colonias`
+
+Devuelve las colonias con su zona, tarifa de envío y tiempo estimado de entrega.
+
 ### `POST /api/orders`
 
 Crea un pedido. El total se calcula en el servidor: los precios y envíos que envíe el
@@ -86,15 +94,20 @@ Respuesta `201`:
 { "trackingCode": "3f2c8e1a-...", "totalCents": 1025 }
 ```
 
-Errores: `400` (datos inválidos), `422` (producto no disponible, opción inválida o colonia
-no válida) y `500` (error del servidor).
+Errores: `400` (datos inválidos, por ejemplo domicilio sin referencias), `422` (producto no
+disponible, opción inválida o colonia no válida) y `500` (error del servidor).
 
 ## Estructura
 
 ```
 src/
   app/
-    api/orders/route.ts   # Route Handler: crea pedidos
+    api/menu/route.ts     # GET: menú activo
+    api/colonias/route.ts # GET: colonias con tarifa
+    api/orders/route.ts   # POST: crea pedidos
+    carrito/page.tsx      # Carrito
+    checkout/page.tsx     # Confirmación del pedido
+    menu/page.tsx         # Menú
     layout.tsx
     page.tsx
   lib/
