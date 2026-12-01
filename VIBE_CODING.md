@@ -85,6 +85,33 @@ Se actualizó a la 22, que es LTS, y se alinearon Node 22 en el entorno.
 Se resolvió alineando `@types/node` con la versión que exigen las herramientas, en lugar de
 forzar la instalación con `--legacy-peer-deps`.
 
+## 8. Frontend: menú y carrito
+
+**Prompts:** construir la página de menú consumiendo una API interna, con carrito persistente
+y estados de carga y error.
+
+**Iteraciones:**
+- Primero se separó la carga de datos del servidor (`loadMenu`) de la ruta HTTP
+  (`GET /api/menu`), para que la lógica se pueda reutilizar.
+- La lógica del carrito se escribió como funciones puras (`lib/cart.ts`) con sus pruebas,
+  y el estado global quedó en un proveedor de React.
+- Los totales del carrito son informativos. El total real lo recalcula el servidor al crear el pedido.
+
+**Desafío:** leer `localStorage` dentro de un `useEffect` con `setState` disparaba la regla
+`react-hooks/set-state-in-effect` de ESLint. Se resolvió con `useSyncExternalStore`, que es
+el mecanismo recomendado para leer almacenamiento externo y además evita diferencias de
+hidratación entre servidor y navegador.
+
+**Desafío:** en Next 16, `error.tsx` recibe la prop `retry` y no `reset`, como indica la
+documentación incluida en el proyecto. Se consultó antes de escribir el componente.
+
+**Desafío:** con Cache Components activado, una ruta que consulta la base de datos durante el
+build falla o se precarga. Se resolvió llamando a `connection()` al inicio de `GET /api/menu`,
+lo que indica que la respuesta depende de cada petición.
+
+**Pruebas:** 18 pruebas adicionales para el carrito (combinación de líneas, límites de
+cantidad, claves estables y datos dañados en `localStorage`). En total hay 41 pruebas.
+
 ## Resumen de decisiones técnicas
 
 | Decisión | Motivo |
