@@ -19,6 +19,7 @@ export interface MenuItemView {
   name: string;
   category: string;
   description: string | null;
+  imageUrl: string | null;
   priceCents: number;
   options: MenuOptionView[];
 }

@@ -80,6 +80,7 @@ async function main() {
         category: m.category,
         price_cents: m.priceCents,
         description: m.description ?? null,
+        image_url: m.image ?? null,
         active: true,
       })),
       { onConflict: "id" },

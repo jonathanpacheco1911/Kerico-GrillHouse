@@ -16,6 +16,7 @@ const burrito: MenuItemView = {
   name: "Mega Burrito",
   category: "tacos",
   description: null,
+  imageUrl: null,
   priceCents: 599,
   options: [],
 };

@@ -47,6 +47,7 @@ export interface MenuItem {
   category: MenuCategory;
   priceCents: number;
   description?: string;
+  image?: string; // ruta en /public
   options?: MenuOption[];
 }
 
@@ -112,12 +113,14 @@ const DOBLE_TORTILLA: MenuOption = {
 export const menu: MenuItem[] = [
   {
     id: "mega-burrito",
+    image: "/menu/mega-burrito.webp",
     name: "Mega Burrito",
     category: "tacos",
     priceCents: 599,
   },
   {
     id: "tacos-res-4",
+    image: "/menu/tacos-de-res.webp",
     name: "Tacos de res (4 uds)",
     category: "tacos",
     priceCents: 425,
@@ -126,6 +129,7 @@ export const menu: MenuItem[] = [
   },
   {
     id: "tacos-res-6",
+    image: "/menu/tacos-de-res.webp",
     name: "Tacos de res (6 uds)",
     category: "tacos",
     priceCents: 600,
@@ -134,6 +138,7 @@ export const menu: MenuItem[] = [
   },
   {
     id: "torta-mexicana",
+    image: "/menu/torta-mexicana.webp",
     name: "Torta Mexicana",
     category: "tortas",
     priceCents: 699,
@@ -148,24 +153,28 @@ export const menu: MenuItem[] = [
   },
   {
     id: "chili-nacho-grande",
+    image: "/menu/chili-nacho-grande.webp",
     name: "Chili Nacho Grande",
     category: "nachos",
     priceCents: 600,
   },
   {
     id: "nachos-chili-carne",
+    image: "/menu/nachos-chili-carne.webp",
     name: "Nachos Chili con Carne",
     category: "nachos",
     priceCents: 350,
   },
   {
     id: "nachos-carne",
+    image: "/menu/nachos-carne.webp",
     name: "Nachos con Carne",
     category: "nachos",
     priceCents: 450,
   },
   {
     id: "super-plato-mixto",
+    image: "/menu/super-plato-mixto.webp",
     name: "Super Plato Mixto (res y pollo)",
     category: "platos",
     priceCents: 800,
@@ -180,18 +189,21 @@ export const menu: MenuItem[] = [
   },
   {
     id: "super-plato-carne-asada",
+    image: "/menu/super-plato-carne-asada.webp",
     name: "Super Plato de Carne Asada",
     category: "platos",
     priceCents: 500,
   },
   {
     id: "super-plato-pollo-asado",
+    image: "/menu/super-plato-pollo-asado.webp",
     name: "Super Plato de Pollo Asado",
     category: "platos",
     priceCents: 500,
   },
   {
     id: "promo-mega-combo",
+    image: "/menu/promo-mega-combo.webp",
     name: "Promo Mega Combo",
     category: "combos",
     priceCents: 999,
@@ -199,6 +211,7 @@ export const menu: MenuItem[] = [
   },
   {
     id: "promo-dia-tacos-sopa",
+    image: "/menu/promo-dia-tacos-sopa.webp",
     name: "Promo del Día: tacos de res + sopa de tortilla",
     category: "combos",
     priceCents: 550,

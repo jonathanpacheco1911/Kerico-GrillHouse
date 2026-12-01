@@ -8,6 +8,7 @@ interface MenuRow {
   name: string;
   category: string;
   description: string | null;
+  image_url: string | null;
   price_cents: number;
   menu_options: {
     id: string;
@@ -23,7 +24,7 @@ export async function loadMenu(): Promise<MenuItemView[]> {
   const { data, error } = await db
     .from("menu_items")
     .select(
-      "id, name, category, description, price_cents, menu_options(id, label, required, menu_option_choices(id, label, price_delta_cents))",
+      "id, name, category, description, image_url, price_cents, menu_options(id, label, required, menu_option_choices(id, label, price_delta_cents))",
     )
     .eq("active", true)
     .order("name")
@@ -36,6 +37,7 @@ export async function loadMenu(): Promise<MenuItemView[]> {
     name: row.name,
     category: row.category,
     description: row.description,
+    imageUrl: row.image_url,
     priceCents: row.price_cents,
     options: (row.menu_options ?? []).map((o) => ({
       id: o.id,

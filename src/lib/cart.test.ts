@@ -16,6 +16,7 @@ const tacos: MenuItemView = {
   name: "Tacos de res (4 uds)",
   category: "tacos",
   description: null,
+  imageUrl: null,
   priceCents: 425,
   options: [
     {

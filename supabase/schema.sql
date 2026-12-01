@@ -26,6 +26,7 @@ create table menu_items (
   category text not null,
   price_cents int not null check (price_cents >= 0),
   description text,
+  image_url text,
   active boolean not null default true
 );
 
