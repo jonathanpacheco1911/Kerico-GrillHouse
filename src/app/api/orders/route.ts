@@ -29,6 +29,13 @@ const bodySchema = z
         message: "La colonia es obligatoria para domicilio",
       });
     }
+    if (data.type === "delivery" && !data.reference) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["reference"],
+        message: "Las referencias son obligatorias para domicilio",
+      });
+    }
   });
 
 // Forma de las filas que devuelve Supabase con los joins
