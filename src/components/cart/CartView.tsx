@@ -79,13 +79,12 @@ export function CartView() {
         <p className="mt-4 text-xs text-white/40">
           El total final se confirma en el servidor al crear el pedido.
         </p>
-        <button
-          type="button"
-          disabled
-          className="mt-6 w-full rounded-full bg-white/10 py-3 font-semibold text-white/40"
+        <Link
+          href="/checkout"
+          className="mt-6 block w-full rounded-full bg-orange-500 py-3 text-center font-semibold text-white hover:bg-orange-400"
         >
-          Continuar al pedido (próximamente)
-        </button>
+          Continuar al pedido
+        </Link>
       </aside>
     </div>
   );
