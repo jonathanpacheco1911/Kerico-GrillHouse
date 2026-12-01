@@ -134,6 +134,36 @@ experiencia y no sustituye a la del backend.
 carga y permite reintentar si falla la petición. Si el carrito está vacío, el checkout no permite
 enviar un pedido.
 
+## 10. Seguimiento y cocina
+
+**Prompts:** crear el seguimiento del pedido para el cliente y una vista de cocina que cambie
+los estados, con protección de acceso.
+
+**Decisiones:**
+- Las transiciones de estado son una función pura (`lib/order-status.ts`) con 11 pruebas. El
+  servidor las valida en cada cambio, así que la interfaz no puede saltarse el flujo.
+- Un pick-up no pasa por "En camino" y un domicilio no se marca entregado sin pasar por esa
+  etapa. Estas reglas viven en el servidor, no solo en la pantalla.
+- El cambio de estado usa comparación optimista: solo se actualiza si el estado sigue siendo el
+  que se leyó. Si dos personas cambian el mismo pedido, la segunda recibe un aviso para
+  recargar en vez de sobrescribir el cambio.
+- La cocina se protege con una clave compartida (`KITCHEN_TOKEN`), comparada en tiempo
+  constante. Si la variable no está configurada, el acceso queda bloqueado. Esto es una
+  simplificación: la propuesta original describía roles completos, que se dejan para una
+  segunda fase.
+- Se decidió no usar WebSockets (Socket.IO) para la cocina. En Vercel las conexiones
+  persistentes no son prácticas, así que la vista consulta la lista cada 10 segundos. Para
+  un restaurante pequeño el retraso es aceptable.
+- El seguimiento muestra la colonia y el tiempo estimado, pero no la referencia de la dirección,
+  siguiendo la propuesta de privacidad.
+
+**Desafíos:**
+- Next prerenderizaba `/pedido/[codigo]` y fallaba porque el parámetro de la ruta se leía fuera de
+  `Suspense`. Se resolvió envolviendo la lectura en un límite de `Suspense`, la solución que
+  indica la propia documentación del build.
+- La validación de la clave de cocina se probó con 5 casos, incluido el de variable de entorno
+  vacía, para confirmar que falla cerrado.
+
 ## Resumen de decisiones técnicas
 
 | Decisión | Motivo |

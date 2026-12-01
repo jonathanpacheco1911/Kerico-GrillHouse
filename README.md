@@ -67,6 +67,17 @@ Devuelve los productos activos con sus opciones y precios.
 
 Devuelve las colonias con su zona, tarifa de envío y tiempo estimado de entrega.
 
+### `GET /api/orders/[code]`
+
+Devuelve el estado de un pedido por su código de seguimiento. No incluye la referencia de la
+dirección. Responde `404` si el código no existe o no es un UUID válido.
+
+### `GET /api/kitchen/orders` y `PATCH /api/kitchen/orders/[id]`
+
+Uso interno de cocina. Requieren el encabezado `x-kitchen-token` con el valor de
+`KITCHEN_TOKEN`. Sin token o con token incorrecto responden `401`. El `PATCH` acepta
+`{ "status": "preparing" }` y valida que la transición sea permitida (`422` si no lo es).
+
 ### `POST /api/orders`
 
 Crea un pedido. El total se calcula en el servidor: los precios y envíos que envíe el
@@ -108,6 +119,8 @@ src/
     carrito/page.tsx      # Carrito
     checkout/page.tsx     # Confirmación del pedido
     menu/page.tsx         # Menú
+    pedido/[codigo]/page.tsx  # Seguimiento del pedido
+    cocina/page.tsx       # Vista de cocina (protegida con clave)
     layout.tsx
     page.tsx
   lib/
@@ -124,6 +137,7 @@ supabase/
 
 - La service role key de Supabase solo se usa en el servidor.
 - Las tablas de pedidos tienen RLS activado y no son accesibles desde el navegador.
+- La vista de cocina requiere la clave `KITCHEN_TOKEN`. Es una protección simple, no un sistema de roles.
 - El código de seguimiento es un UUID aleatorio, no secuencial.
 - Los precios y envíos se calculan siempre en el backend.
 
