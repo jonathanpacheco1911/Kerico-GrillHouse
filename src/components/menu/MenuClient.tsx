@@ -31,6 +31,7 @@ function groupByCategory(items: MenuItemView[]) {
 export function MenuClient() {
   const { addLine } = useCart();
   const [items, setItems] = useState<MenuItemView[] | null>(null);
+  const [hours, setHours] = useState<{ isOpen: boolean; hoursLabel: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -43,7 +44,10 @@ export function MenuClient() {
         if (!res.ok) throw new Error("No pudimos cargar el menú. Intenta de nuevo.");
         return (await res.json()) as MenuResponse;
       })
-      .then((data) => setItems(data.items))
+      .then((data) => {
+        setItems(data.items);
+        setHours({ isOpen: data.isOpen, hoursLabel: data.hoursLabel });
+      })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setError(err instanceof Error ? err.message : "Error inesperado");
@@ -87,6 +91,11 @@ export function MenuClient() {
 
   return (
     <>
+      {hours && !hours.isOpen && (
+        <p role="status" className="mb-8 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-100">
+          Por ahora estamos cerrados. Puedes armar tu carrito y hacer tu pedido de {hours.hoursLabel}.
+        </p>
+      )}
       {groups.map((group) => (
         <section key={group.category} className="mb-10">
           <h2 className="mb-4 text-2xl font-bold text-white">{group.label}</h2>

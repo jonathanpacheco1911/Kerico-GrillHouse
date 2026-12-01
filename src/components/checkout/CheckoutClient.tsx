@@ -15,6 +15,8 @@ import {
 import type { ColoniaView, ColoniasResponse } from "@/lib/colonia-types";
 import type { CreateOrderResponse } from "@/lib/order-types";
 import { formatCents } from "@/lib/money";
+import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { restaurant } from "@/lib/data/seed";
 
 const inputClass =
   "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-white placeholder:text-white/30 focus:border-orange-400 focus:outline-none aria-[invalid=true]:border-red-400";
@@ -109,9 +111,27 @@ export function CheckoutClient() {
           Total: <span className="font-bold text-orange-400">{formatCents(result.totalCents)}</span>
         </p>
         <p className="mt-2 text-sm text-white/50">Guarda este código para dar seguimiento a tu pedido.</p>
+        <a
+          href={buildWhatsAppUrl(
+            restaurant.whatsappNumber,
+            buildOrderMessage({
+              trackingCode: result.trackingCode,
+              customerName: form.customerName.trim(),
+              type: form.type,
+              coloniaName: colonias?.find((c) => c.id === form.coloniaId)?.name ?? null,
+              totalCents: result.totalCents,
+              trackingUrl: `${window.location.origin}/pedido/${result.trackingCode}`,
+            }),
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-block rounded-full bg-emerald-600 px-6 py-2 font-semibold text-white hover:bg-emerald-500"
+        >
+          Enviar pedido por WhatsApp
+        </a>
         <Link
           href="/menu"
-          className="mt-6 inline-block rounded-full bg-orange-500 px-6 py-2 font-semibold text-white hover:bg-orange-400"
+          className="mt-3 inline-block rounded-full border border-white/20 px-6 py-2 font-semibold text-white hover:bg-white/5"
         >
           Volver al menú
         </Link>
