@@ -7,7 +7,7 @@ queda registrado con un código de seguimiento.
 > Proyecto académico desarrollado con el flujo de **Vibe Coding**. El proceso completo
 > (prompts, iteraciones y decisiones) está en [VIBE_CODING.md](./VIBE_CODING.md).
 
-**Demo en producción:** _pendiente de despliegue en Vercel_
+**Demo en producción:** https://kerico-grill-house.vercel.app/
 
 ## Stack
 
@@ -147,7 +147,9 @@ supabase/
 
 ## Despliegue
 
-Pendiente. La aplicación se desplegará en Vercel y la URL pública se publicará aquí.
+La aplicación está desplegada en Vercel: https://kerico-grill-house.vercel.app/
+
+Las variables de entorno (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `KITCHEN_TOKEN`) se configuran en el panel de Vercel, en Settings → Environment Variables.
 
 ## Notas
 
