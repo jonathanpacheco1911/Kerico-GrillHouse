@@ -1,0 +1,98 @@
+# Proceso de Vibe Coding
+
+Este documento registra cómo se construyó la aplicación con asistencia de IA: los prompts
+principales, las iteraciones, las decisiones técnicas y los desafíos encontrados.
+
+## 1. Concepción del proyecto
+
+**Prompt inicial:** solicitar una aplicación de delivery basada en el plan de negocio de
+un restaurante real (Kerico Grillhouse), a partir de su propuesta técnica en PDF.
+
+**Iteración:** la propuesta original describía un sistema completo con WhatsApp Cloud API,
+Socket.IO, Cloudflare Workers y 304 horas de desarrollo. Se evaluó su alcance frente a los
+requisitos de la actividad y se redujo a una versión factible:
+
+- Next.js 16 con Route Handlers en lugar de Express.
+- Pedido con colonia en lugar de geolocalización.
+- Pedido por WhatsApp con un enlace `wa.me` en lugar de la API oficial de Meta, que requiere
+  verificación de negocio y plantillas aprobadas.
+
+**Decisión:** la propuesta original tenía inconsistencias (suma de montos y horas), así que
+los datos se tomaron solo como referencia y se validaron contra las imágenes del menú.
+
+## 2. Recolección de datos
+
+**Prompts:** cargar imágenes del menú y pedir extraer productos y precios.
+
+**Iteraciones:**
+- La primera lectura dejó nombres provisionales (por ejemplo, "Burrito"). Se confirmaron
+  con el cliente antes de cargarlos.
+- Las reglas de precio de tacos (presentaciones de 4 y 6 uds, doble tortilla por
+  presentación) se confirmaron con el restaurante antes de modelarlas.
+- Las coordenadas del restaurante se obtuvieron a partir del enlace de Google Maps.
+
+**Desafío:** el enlace corto de Google Maps no permitía leer las coordenadas de forma
+confiable. Se resolvió pidiendo al usuario copiarlas directamente desde el mapa.
+
+**Desafío:** no se contaba con una lista de colonias. Se generó una lista de ejemplo con
+distancias aproximadas (Haversine con factor de corrección 1.3), marcada como pendiente de
+validación.
+
+## 3. Modelo de datos y datos semilla
+
+**Prompt:** generar los datos semilla en TypeScript a partir de las zonas, tarifas y menú.
+
+**Decisión:** precios guardados en centavos (enteros) para evitar errores de punto flotante.
+
+**Desafío:** las opciones "Doble tortilla" y "Sí" se repetían en varios productos, lo que
+generaba ids duplicados en la base de datos. Se resolvió con ids compuestos
+(`padre:opcion`), validados por el script de seed con una verificación de unicidad.
+
+## 4. Esquema y lógica de precios
+
+**Prompt:** diseñar el esquema en Supabase y la lógica de cálculo en el servidor.
+
+**Decisiones:**
+- Tablas separadas para menú, opciones, elecciones, zonas, colonias, pedidos y líneas.
+- RLS activado en todas las tablas. El backend escribe pedidos con la service role key.
+- `pricing.ts` es una función pura sin acceso a base de datos, para poder probarla.
+- El cliente no envía precios: el servidor los toma del catálogo.
+
+## 5. Route Handler de pedidos
+
+**Prompt:** crear `POST /api/orders` con validación de entrada.
+
+**Desafío:** Supabase no ofrece transacciones en su cliente de JavaScript. Si falla el guardado
+de las líneas, el endpoint borra el encabezado del pedido para no dejar pedidos vacíos.
+La mejora futura es una función SQL (RPC) que guarde todo en una transacción.
+
+**Desafío:** la documentación incluida en Next 16 indica que, con Cache Components activado,
+la exportación `runtime` debe eliminarse. El build fallaba por este motivo y se corrigió.
+
+## 6. Pruebas
+
+**Prompt:** generar pruebas unitarias para el cálculo de precios con Vitest.
+
+**Resultado:** 23 pruebas que cubren tacos, opciones, validaciones, envíos y que el
+cliente no pueda alterar el total.
+
+**Desafío:** Vitest 5 requiere `@types/node` 22 o superior, y el proyecto tenía la versión 20.
+Se actualizó a la 22, que es LTS, y se alinearon Node 22 en el entorno.
+
+## 7. Dependencias y entorno
+
+**Desafío:** instalar dependencias produjo un conflicto de peer dependencies (ERESOLVE).
+Se resolvió alineando `@types/node` con la versión que exigen las herramientas, en lugar de
+forzar la instalación con `--legacy-peer-deps`.
+
+## Resumen de decisiones técnicas
+
+| Decisión | Motivo |
+|---|---|
+| Next.js 16 con Route Handlers | Requisito de la actividad; una sola base de código |
+| Supabase | Base PostgreSQL con plan gratuito y RLS |
+| Precios en centavos | Evitar errores de punto flotante |
+| Cálculo de total en el servidor | El cliente no puede manipular precios ni envíos |
+| Colonias en lugar de mapas | Sin costo por consulta y sin enviar ubicación exacta a terceros |
+| Pedido por enlace `wa.me` | Mantiene WhatsApp como canal sin depender de verificación de Meta |
+| Código de seguimiento UUID | Evita que se adivinen pedidos de otros clientes |
